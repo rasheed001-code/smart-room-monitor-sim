@@ -55,7 +55,7 @@ So I'm building it in simulation first. The code is real. The logic is real. The
 
 ## How to Run
 
-1. Open the Wokwi project  v1.0 the Arduino Uno build(https://wokwi.com/projects/481109413513101313)/ v2.0 ESP32 build(https://wokwi.com/projects/482135167733386241)
+1. Open the Wokwi project  v1.0 the Arduino Uno build(https://wokwi.com/projects/481109413513101313) / v2.0 ESP32 build(https://wokwi.com/projects/482135167733386241)
 3. Click the green **Run** button.
 4. Wait 30 seconds for the PIR sensor to warm up.
 5. Click the DHT22 sensor to change temperature/humidity.
