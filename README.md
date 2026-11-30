@@ -93,7 +93,7 @@ The Uno version is archived in `code/` (see file list below). It works but hits 
 
 ### Arduino Uno (archived)
 
-The Uno version is in `code/day11_commented.ino` (or `day14_final_uno.ino` if you saved it). It runs at 9600 baud. Same behavior, same wiring as the table above.
+The Uno version is in `code/day11_commented.ino`. It runs at 9600 baud. Same behavior, same wiring as the table above.
 
 ---
 
@@ -130,8 +130,6 @@ The firmware is split into six single-responsibility functions (both boards):
 | `code/day10_refactored.ino` | Uno | Functions refactor |
 | `code/day11_commented.ino` | Uno | Full comments |
 | `code/day15_esp32_port.ino` | ESP32 | Port + buzzer fix (button bug open) |
-
-*(If a file doesn't exist yet, delete the row or leave it—GitHub just shows it as a link that 404s.)*
 
 ---
 
