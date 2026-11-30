@@ -1,8 +1,10 @@
 # Smart Room Monitor (Simulation-First)
 
-A simulated embedded system built on Wokwi that monitors temperature, humidity, and motion — with OLED display and LED alerts. No physical hardware required.
+A simulated embedded system built on Wokwi that monitors temperature, humidity, and motion — with OLED display, LED alerts, and a buzzer. No physical hardware required.
 
 Built as part of the **YouthMakers Innovation Hub 30-Day Challenge** (#YIH30Days).
+
+**Board history:** Started on Arduino Uno (Days 1–14). Upgraded to ESP32 on Day 15 to solve the Uno's RAM ceiling and unlock WiFi for the stretch goal.
 
 ---
 
@@ -21,7 +23,8 @@ So I'm building it in simulation first. The code is real. The logic is real. The
 - Displays live readings on a 0.96" OLED (SSD1306)
 - Turns on a **red LED** when temperature exceeds 30°C
 - Turns on a **green LED** when motion is detected
-- (Coming in Week 2) Buzzer alerts + mute button
+- Plays a **repeating beep pattern** when alerts are active (non-blocking state machine)
+- **Mute button** (debounced, edge-triggered) — *currently under investigation, see Known Issues*
 
 ---
 
@@ -29,44 +32,112 @@ So I'm building it in simulation first. The code is real. The logic is real. The
 
 | Tool | Purpose |
 |------|---------|
-| [Wokwi](https://wokwi.com) | Browser-based Arduino simulator |
+| [Wokwi](https://wokwi.com) | Browser-based Arduino/ESP32 simulator |
 | Arduino C++ | Firmware |
 | GitHub | Code + documentation |
 | Adafruit DHT / SSD1306 / GFX libraries | Sensor + display drivers |
 
 ---
 
-## Circuit (Simulated)
+## Circuit
 
-| Component | Arduino Pin |
-|-----------|-------------|
+### Current board: ESP32 (Day 15 onward)
+
+| Component | ESP32 Pin |
+|-----------|-----------|
+| DHT22 Data | GPIO4 |
+| PIR Signal | GPIO5 |
+| Button | GPIO15 (to GND, INPUT_PULLUP) |
+| Red LED | GPIO18 (via 220Ω) |
+| Green LED | GPIO19 (via 220Ω) |
+| Buzzer (+) | GPIO23 |
+| OLED SDA | GPIO21 |
+| OLED SCL | GPIO22 |
+| All VCC | 3V3 |
+| All GND | GND |
+
+**Note:** ESP32 uses 3.3V logic, not 5V. In Wokwi this works fine. On real hardware, check sensor voltage ratings.
+
+### Original board: Arduino Uno (Days 1–14)
+
+| Component | Uno Pin |
+|-----------|---------|
 | DHT22 Data | 2 |
 | PIR Signal | 3 |
-| Red LED | 8 |
-| Green LED | 9 |
+| Button | 4 (to GND, INPUT_PULLUP) |
+| Red LED | 8 (via 220Ω) |
+| Green LED | 9 (via 220Ω) |
+| Buzzer (+) | 10 |
 | OLED SDA | A4 |
 | OLED SCL | A5 |
 | All VCC | 5V |
 | All GND | GND |
 
-*(Wiring diagram screenshot: `screenshots/day7_hero.png`)*
+The Uno version is archived in `code/` (see file list below). It works but hits the Uno's 2KB RAM ceiling — the OLED buffer alone takes 1KB.
 
 ---
 
 ## How to Run
 
-1. Open the Wokwi project  v1.0 the Arduino Uno build(https://wokwi.com/projects/481109413513101313) / v2.0 ESP32 build(https://wokwi.com/projects/482135167733386241)
-3. Click the green **Run** button.
-4. Wait 30 seconds for the PIR sensor to warm up.
-5. Click the DHT22 sensor to change temperature/humidity.
-6. Click the PIR sensor to trigger motion.
-7. Watch the OLED, LEDs, and Serial Monitor respond.
+### ESP32 (current)
+
+1. Open the Wokwi project: https://wokwi.com/projects/482135167733386241
+2. Click the green **Run** button.
+3. Wait 5 seconds for the PIR sensor to warm up (30 seconds on real hardware).
+4. Click the DHT22 sensor to change temperature/humidity.
+5. Click the PIR sensor to trigger motion.
+6. Press the button to toggle mute *(see Known Issues)*.
+7. Watch the OLED, LEDs, buzzer, and Serial Monitor respond.
+
+**Serial Monitor baud rate: 115200** (not 9600 — ESP32 default)
+
+### Arduino Uno (archived)
+
+The Uno version is in `code/day11_commented.ino` (or `day14_final_uno.ino` if you saved it). It runs at 9600 baud. Same behavior, same wiring as the table above.
+
+---
+
+## Code Structure
+
+The firmware is split into six single-responsibility functions (both boards):
+
+| Function | Responsibility |
+|----------|---------------|
+| `handleButton()` | Reads button, debounces, toggles mute on press edge |
+| `readSensors()` | Reads DHT22 (rate-limited to 2000ms on ESP32) and PIR |
+| `updateAlerts()` | Decides `tempAlert` / `motionAlert`, sets LEDs |
+| `updateBuzzer()` | Non-blocking beep/silence state machine (ESP32 version) |
+| `updateSerial()` | Prints one status line per second |
+| `updateOLED()` | Redraws the OLED once per second |
+
+**On the ESP32 version:** `loop()` runs every ~10ms. Serial and OLED refresh once per second via `millis()` timers. The DHT22 is read only every 2000ms; the last valid values are reused in between.
+
+**On the Uno version:** `loop()` runs every 1000ms with `delay(1000)`. Simpler, but it caused the DHT22 `NaN` flicker and the buzzer reliability bug that the ESP32 version fixes.
+
+---
+
+## File List
+
+| File | Board | Description |
+|------|-------|-------------|
+| `code/day1_blink.ino` | Uno | First blink |
+| `code/day3_dht22.ino` | Uno | DHT22 reading |
+| `code/day4_pir.ino` | Uno | PIR motion detection |
+| `code/day5_oled.ino` | Uno | OLED display |
+| `code/day6_threshold.ino` | Uno | Threshold logic + LEDs |
+| `code/day8_buzzer.ino` | Uno | Buzzer alerts (RAM fix) |
+| `code/day9_button.ino` | Uno | Mute button + debounce |
+| `code/day10_refactored.ino` | Uno | Functions refactor |
+| `code/day11_commented.ino` | Uno | Full comments |
+| `code/day15_esp32_port.ino` | ESP32 | Port + buzzer fix (button bug open) |
+
+*(If a file doesn't exist yet, delete the row or leave it—GitHub just shows it as a link that 404s.)*
 
 ---
 
 ## Progress Log
 
-### Week 1 (Days 1–7) — Foundations & First Readings
+### Week 1 (Days 1–7) — Foundations & First Readings (Arduino Uno)
 - **Day 1:** Blink LED on simulated Arduino Uno
 - **Day 2:** Project brief written, GitHub repo created
 - **Day 3:** DHT22 temperature/humidity reading to Serial Monitor
@@ -75,59 +146,86 @@ So I'm building it in simulation first. The code is real. The logic is real. The
 - **Day 6:** Threshold logic — red LED (temp alert), green LED (motion alert)
 - **Day 7:** Week 1 recap — full system working
 
-**Week 1 status:** ✅ Working simulated system. Code is functional but not yet refactored (single loop, no functions). Week 2 will fix that.
+### Week 2 (Days 8–14) — Reliability & Testing (Arduino Uno)
+- **Day 8:** Buzzer alerts with three patterns (motion, temp, urgent). Hit the Uno's RAM ceiling — fixed by moving `display.begin()` first and wrapping strings in `F()`.
+- **Day 9:** Mute button with 50ms debounce
+- **Day 10:** Refactored `loop()` into six single-responsibility functions
+- **Day 11:** Added file header, function comments, inline explanations. Renamed `dhtOk` → `sensorReadOk`.
+- **Day 12:** Five deliberate break tests — all passed
+- **Day 13:** 10-step integration test (run twice) + 5-minute extended run — all passed
+- **Day 14:** Week 2 recap
 
-### Week 2 (Days 8–14) — Coming
-- Buzzer alerts
-- Mute button (debouncing)
-- Code refactor into functions
-- Comments on every function
+### Week 3 (Days 15–21) — ESP32 & Stretch Goal
+- **Day 15:** Ported to ESP32 (RAM ceiling solved, WiFi available). Fixed the buzzer reliability bug: DHT22 now read every 2000ms via `millis()`, and the buzzer uses a non-blocking beep/silence state machine instead of calling `tone()`/`noTone()` every loop. **Button mute still under investigation — see Known Issues.**
+- **Day 16–21:** *(in progress)*
 
-### Week 3 (Days 15–21) — Coming
-- Hardware polish / wiring cleanup
-- Full README + wiring diagram
-- Stretch goal: ESP32 WiFi + dashboard
+### Week 4 (Days 22–30) — *(upcoming)*
+- Final testing, demo video, portfolio page, showcase post
 
-### Week 4 (Days 22–30) — Coming
-- Final testing
-- Demo video
-- Portfolio page
-- Final showcase post
+---
+
+## Known Issues
+
+### Button mute not toggling reliably (open)
+
+**Symptom:** Pressing the mute button does not always toggle the mute state. The Serial Monitor shows the button pin going LOW, but `muted` does not always flip.
+
+**What's been tried:**
+- Edge detection (`buttonWasPressed` flag — only toggle on HIGH→LOW transition)
+- Boot-time button state reading (prevents auto-mute if button is held at boot)
+- Debug logging on every raw pin change (`BTN raw -> LOW/HIGH @ X ms`)
+- Debounce delay of 50ms
+
+**Status:** Under investigation. Next step is to log the debounced state and the exact moment the toggle condition is evaluated, to see whether the issue is in the debounce window, the edge flag, or the `muted` assignment itself.
+
+**Workaround:** None yet. The buzzer can be silenced by setting `muted = true` in code, but the physical button does not reliably toggle it.
+
+**Affects:** Both Uno and ESP32 versions.
 
 ---
 
 ## What I've Learned So Far
 
 - PIR sensors need 30–60 seconds to warm up. Don't trust them immediately.
-- DHT22 needs 2 seconds between reads. Read it too fast and you get `NaN`.
-- I2C only needs two wires (SDA + SCL) — that's why OLEDs are so popular.
-- `display.display()` is required after every OLED update, or nothing shows.
-- Ternary operators (`condition ? HIGH : LOW`) make LED logic one line instead of five.
-- Simulation-first development is a real workflow, not a compromise. The code ports to hardware unchanged.
+- DHT22 needs 2 seconds between reads. Reading faster returns `NaN` — and a `NaN` that flips `tempAlert` to false will kill your buzzer.
+- On ESP32, calling `tone()` and `noTone()` every loop can leave the LEDC peripheral in a state where the tone stops restarting. Use a non-blocking beep state machine instead.
+- `INPUT_PULLUP` means unpressed = HIGH, pressed = LOW. It's inverted from what you'd expect.
+- Buttons lie. Debouncing is not optional.
+- Edge detection ≠ level detection. A button held down is not a button pressed repeatedly.
+- I2C only needs two wires (SDA + SCL). ESP32 defaults to GPIO21/22.
+- The Uno has 2KB of RAM. The OLED buffer takes 1KB. ESP32 has ~320KB — the upgrade was necessary, not optional.
+- Refactoring into functions makes porting to a new board a pin-mapping exercise, not a rewrite.
+- A debug log is a deliverable. Every test, every result, every fix — documented.
 
 ---
 
 ## What's Next
 
-- Week 2: buzzer, button, refactor, comments
-- Week 3: polish, document, ESP32 WiFi stretch goal
-- Week 4: final demo, portfolio page, showcase
+- Debug the button mute issue (after Day 15's pause for a test)
+- Connect ESP32 to WiFi in Wokwi
+- Send sensor data to a simple dashboard (stretch goal)
+- Polish the circuit layout
+- Full wiring diagram
+- Final demo video
+- Portfolio page
+- Day 30 showcase post
 
 ---
 
 ## Links
 
-- **Wokwi simulation:** (https://wokwi.com/projects/481109413513101313)
-- **LinkedIn journey:** https://www.linkedin.com/in/abdulrasheed-sanni-9882b1383
-- **Challenge:** [YouthMakers Innovation Hub](https://www.linkedin.com/company/youthmakers-hub/) — #YIH30Days
+- **Wokwi simulation (ESP32):** https://wokwi.com/projects/482135167733386241
+- **Wokwi simulation (Uno, archived):** https://wokwi.com/projects/481109413513101313
+- **LinkedIn journey:** https://www.linkedin.com/in/abdulrasheed-sanni-9882b1383/
+- **Challenge:** [YouthMakers Innovation Hub](https://www.linkedin.com/company/youthmakers-innovation-hub/) — #YIH30Days
 
 ---
 
 ## Author
 
-**Sanni, Abdulrasheed Moyosore**
+**Sanni Abdulrasheed Moyosore**
 Embedded systems learner. Building in public for 30 days.
-https://www.linkedin.com/in/abdulrasheed-sanni-9882b1383 · https://github.com/rasheed001-code/smart-room-monitor-sim
+https://www.linkedin.com/in/abdulrasheed-sanni-9882b1383/ · https://github.com/rasheed001-code
 
 ---
 
