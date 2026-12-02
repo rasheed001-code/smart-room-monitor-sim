@@ -155,7 +155,8 @@ The firmware is split into six single-responsibility functions (both boards):
 
 ### Week 3 (Days 15–21) — ESP32 & Stretch Goal
 - **Day 15:** Ported to ESP32 (RAM ceiling solved, WiFi available). Fixed the buzzer reliability bug: DHT22 now read every 2000ms via `millis()`, and the buzzer uses a non-blocking beep/silence state machine instead of calling `tone()`/`noTone()` every loop. **Button mute still under investigation — see Known Issues.**
-- **Day 16–21:** *(in progress)*
+- **Day 16:** ESP32 connects to WiFi (Wokwi-GUEST). IP address printed to Serial and shown on OLED as `W:OK`. Reconnect logic added.
+- **Day 17:** HTTP POST to httpbin.org. Sensor data (temp, humidity, motion) sent as JSON every 10 seconds. Server response printed to Serial.
 
 ### Week 4 (Days 22–30) — *(upcoming)*
 - Final testing, demo video, portfolio page, showcase post
