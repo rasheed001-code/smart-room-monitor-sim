@@ -158,6 +158,7 @@ The firmware is split into six single-responsibility functions (both boards):
 - **Day 16:** ESP32 connects to WiFi (Wokwi-GUEST). IP address printed to Serial and shown on OLED as `W:OK`. Reconnect logic added.
 - **Day 17:** HTTP POST to httpbin.org. Sensor data (temp, humidity, motion) sent as JSON every 10 seconds. Server response printed to Serial.
 - **Day 18:** Built a standalone dashboard (`dashboard/index.html`) using Chart.js. Displays temperature line chart, humidity/motion cards, and a HOT badge. Currently populated with mock data — real ESP32→dashboard connection requires Wokwi Private Gateway (paid) or local hardware.
+- **Day 19:** Documented the Wokwi free-tier gateway limitation (`docs/limitations.md`). Explored three workarounds: Private Gateway (paid), public dashboard deployment (free, feasible), real hardware (future). Decision: attempt public dashboard deployment in Week 4 if time allows.
 
 ### Week 4 (Days 22–30) — *(upcoming)*
 - Final testing, demo video, portfolio page, showcase post
