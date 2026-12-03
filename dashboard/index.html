@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Room Monitor — Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+    .container { max-width: 900px; margin: auto; }
+    h1 { color: #1a1a2e; margin-bottom: 4px; }
+    .subtitle { color: #666; margin-bottom: 24px; font-size: 0.9rem; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .card .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #888; }
+    .card .value { font-size: 2rem; font-weight: 700; color: #1a1a2e; margin-top: 4px; }
+    .card .unit { font-size: 0.9rem; font-weight: 400; color: #666; }
+    .chart-box { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .status { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-top: 8px; }
+    .status.ok { background: #e6f7e6; color: #2e7d32; }
+    .status.warn { background: #fff3e0; color: #e65100; }
+    .footer { text-align: center; color: #aaa; font-size: 0.8rem; margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Smart Room Monitor</h1>
+    <p class="subtitle">ESP32 · DHT22 · PIR — Simulation-first build (YouthMakers #YIH30Days)</p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="label">Temperature</div>
+        <div class="value" id="temp">--<span class="unit">°C</span></div>
+        <div id="tempStatus" class="status ok">Normal</div>
+      </div>
+      <div class="card">
+        <div class="label">Humidity</div>
+        <div class="value" id="hum">--<span class="unit">%</span></div>
+      </div>
+      <div class="card">
+        <div class="label">Motion</div>
+        <div class="value" id="motion">--</div>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <canvas id="tempChart" height="120"></canvas>
+    </div>
+
+    <p class="footer">Data refreshes every 3s (mock data — real ESP32 connection pending Private Gateway)</p>
+  </div>
+
+  <script>
+    const MAX_POINTS = 20;
+    const labels = [];
+    const tempData = [];
+
+    const ctx = document.getElementById('tempChart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Temperature (°C)',
+          data: tempData,
+          borderColor: '#e63946',
+          backgroundColor: 'rgba(230, 57, 70, 0.1)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        animation: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: false, suggestedMin: 15, suggestedMax: 35 }
+        }
+      }
+    });
+
+    function addReading(temp, hum, motion) {
+      const now = new Date().toLocaleTimeString();
+      labels.push(now);
+      tempData.push(temp);
+      if (labels.length > MAX_POINTS) { labels.shift(); tempData.shift(); }
+
+      document.getElementById('temp').innerHTML = temp.toFixed(1) + '<span class="unit">°C</span>';
+      document.getElementById('hum').innerHTML = hum.toFixed(0) + '<span class="unit">%</span>';
+      document.getElementById('motion').textContent = motion ? 'DETECTED' : 'None';
+
+      const status = document.getElementById('tempStatus');
+      if (temp > 30) { status.textContent = 'HOT'; status.className = 'status warn'; }
+      else { status.textContent = 'Normal'; status.className = 'status ok'; }
+
+      chart.update();
+    }
+
+    // Mock data loop — replace with real fetch() once ESP32 can reach this page
+    setInterval(() => {
+      const temp = 24 + Math.random() * 8;   // 24–32°C
+      const hum = 40 + Math.random() * 20;   // 40–60%
+      const motion = Math.random() > 0.7;
+      addReading(temp, hum, motion);
+    }, 3000);
+
+    // First reading immediately
+    addReading(26.5, 45, false);
+  </script>
+</body>
+</html>
