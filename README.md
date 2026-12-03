@@ -157,11 +157,17 @@ The firmware is split into six single-responsibility functions (both boards):
 - **Day 15:** Ported to ESP32 (RAM ceiling solved, WiFi available). Fixed the buzzer reliability bug: DHT22 now read every 2000ms via `millis()`, and the buzzer uses a non-blocking beep/silence state machine instead of calling `tone()`/`noTone()` every loop. **Button mute still under investigation — see Known Issues.**
 - **Day 16:** ESP32 connects to WiFi (Wokwi-GUEST). IP address printed to Serial and shown on OLED as `W:OK`. Reconnect logic added.
 - **Day 17:** HTTP POST to httpbin.org. Sensor data (temp, humidity, motion) sent as JSON every 10 seconds. Server response printed to Serial.
+- **Day 18:** Built a standalone dashboard (`dashboard/index.html`) using Chart.js. Displays temperature line chart, humidity/motion cards, and a HOT badge. Currently populated with mock data — real ESP32→dashboard connection requires Wokwi Private Gateway (paid) or local hardware.
 
 ### Week 4 (Days 22–30) — *(upcoming)*
 - Final testing, demo video, portfolio page, showcase post
 
 ---
+### Dashboard not connected to live ESP32 (Wokwi free tier limitation)
+The Wokwi public gateway allows the ESP32 to send data out (Day 17 HTTP POST) but does not allow it to reach a server running on the local computer. The dashboard UI is built and working with mock data. To connect it end-to-end, either:
+- Use Wokwi Private Gateway (paid), or
+- Run the same dashboard on a public server and have ESP32 POST to it
+
 
 ## Known Issues
 
