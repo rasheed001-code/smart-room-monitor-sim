@@ -21,3 +21,19 @@
 3. **Wait for real hardware:** When I have a physical ESP32, it can POST to any server on my LAN. The code is already written—only the URL changes.
 
 **Decision for this challenge:** Option 2 is the most practical within the 30-day window. It keeps everything free and produces a genuinely working end-to-end demo. I'll attempt it in Week 4 if time allows. If not, the dashboard + HTTP POST remain as separate, documented components.
+
+### HTTPS/TLS to external APIs fails on Wokwi free tier (Day 23)
+
+**What I tried:** ESP32 PUT to `https://api.jsonbin.io/v3/b/...` using `WiFiClientSecure` with `setInsecure()`.
+
+**What happened:** `HTTPClient.PUT()` returned `-1` (connection failure, not an HTTP status code). The request never reached JSONBin's server. A single PUT took ~2 minutes to time out.
+
+**Why:** Wokwi's free simulator has known reliability issues with TLS/HTTPS connections. The Arduino core's own test suite disables TLS tests on Wokwi, noting that "TLS tests are unreliable on Wokwi and often cannot connect to the server."
+
+**Workaround:** Use HTTP (not HTTPS) endpoints for the ESP32. Day 17's HTTP POST to `httpbin.org` worked because it was plain HTTP. JSONBin requires HTTPS, so it cannot be used from Wokwi's free tier.
+
+**Options:**
+1. Use an HTTP-capable JSON storage API (rare; most require HTTPS)
+2. Use Wokwi Private Gateway (paid)
+3. Wait for real hardware
+4. Keep dashboard as mock-data demo + ESP32 HTTP POST as separate components (current state)
