@@ -163,6 +163,9 @@ The firmware is split into six single-responsibility functions (both boards):
 - **Day 19:** Documented the Wokwi free-tier gateway limitation (`docs/limitations.md`). Explored three workarounds: Private Gateway (paid), public dashboard deployment (free, feasible), real hardware (future). Decision: attempt public dashboard deployment in Week 4 if time allows.
 -  **Day 20–21:** Missed due to power outage. No commits. Documented in `docs/limitations.md` and this log.
 - **Day 22:** Catch-up day. Updated README, reviewed remaining tasks, planned Week 4 deliverables (demo video, portfolio page, final post). Dashboard remains mock-data (public deployment deferred to Week 4 if time allows).
+-  **Day 23:** Attempted ESP32 → JSONBin.io → dashboard pipeline. JSONBin PUT returned -1 (TLS handshake timeout). Confirmed Wokwi's free tier does not reliably support HTTPS to external APIs. Documented in `docs/limitations.md`.
+- **Day 24:** Deployed dashboard (mock-data version) to Netlify. Public URL: [YOUR_NETLIFY_URL]. Dashboard UI works; live ESP32 connection blocked by Wokwi free-tier TLS limitation.
+- **Day 25:** Catch-up post covering Days 23–25. Updated README, documented TLS limitation, confirmed dashboard is live.
 
 ### Week 4 (Days 22–30) — *(upcoming)*
 - Final testing, demo video, portfolio page, showcase post
