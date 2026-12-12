@@ -175,15 +175,20 @@ The Wokwi public gateway allows the ESP32 to send data out (Day 17 HTTP POST) bu
 - Use Wokwi Private Gateway (paid), or
 - Run the same dashboard on a public server and have ESP32 POST to it
 
+---
+
 
 ## Demo Video
 
 [Watch the 78-second demo](https://drive.google.com/file/d/1Gq4qe5fty4I20XmzSQQv_xbeET8fpTrT/view?usp=sharing) — Wokwi simulation, OLED, LEDs, buzzer, WiFi, HTTP POST, and the deployed dashboard.
 
+---
 
 ## Portfolio Page
 
-[View the portfolio page]((https://smart-room-monitor.netlify.app/portfolio) — links to the demo video, dashboard, repo, and limitations doc.
+[View the portfolio page](https://smart-room-monitor.netlify.app/portfolio) — links to the demo video, dashboard, repo, and limitations doc.
+
+---
 
 
 ## Known Issues
