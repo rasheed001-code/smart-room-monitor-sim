@@ -8,6 +8,16 @@ Built as part of the **YouthMakers Innovation Hub 30-Day Challenge** (#YIH30Days
 
 ---
 
+## Project Summary
+
+A simulated embedded system on ESP32 that monitors temperature, humidity, and motion—with OLED display, LED alerts, a non-blocking buzzer, WiFi connectivity, HTTP data posting, and a deployed dashboard. Built over 30 days as part of the YouthMakers Innovation Hub Challenge (#YIH30Days).
+
+**What works:** DHT22 + PIR sensing, OLED display, LED/buzzer alerts, WiFi, HTTP POST, dashboard deployment (mock data).
+**Known issues:** Button mute not reliably toggling; ESP32 → JSONBin HTTPS blocked by Wokwi free-tier TLS limitation.
+**Board history:** Arduino Uno (Days 1–14) → ESP32 (Days 15–30).
+
+---
+
 ## The Problem
 
 I wanted to build a room monitor, but I had no physical components where I am. Most embedded tutorials assume you have an Arduino, sensors, and a breadboard. I didn't.
@@ -29,6 +39,18 @@ So I'm building it in simulation first. The code is real. The logic is real. The
 - **Mute button** (debounced, edge-triggered) — *currently under investigation, see Known Issues*
 
 ---
+
+## What I'd Do With More Time
+
+- Fix the button mute bug (debug the debounce + edge detection interaction)
+- Replace JSONBin with an HTTP-capable storage API or move to real hardware
+- Add `ArduinoJson` for proper JSON serialization instead of string concatenation
+- Add a second sensor (light, gas, or sound) to make the monitor more useful
+- Build a proper case/enclosure (even cardboard) for a physical version
+- Add OTA (over-the-air) firmware updates
+
+---
+
 
 ## Tech Stack
 
