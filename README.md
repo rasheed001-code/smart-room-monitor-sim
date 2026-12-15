@@ -7,6 +7,11 @@ Built as part of the **YouthMakers Innovation Hub 30-Day Challenge** (#YIH30Days
 **Board history:** Started on Arduino Uno (Days 1–14). Upgraded to ESP32 on Day 15 to solve the Uno's RAM ceiling and unlock WiFi for the stretch goal.
 
 ---
+> **✅ Challenge Complete — Day 30 of 30**
+> Built over 30 days for the YouthMakers Innovation Hub Challenge (#YIH30Days).
+> [Watch the demo](https://drive.google.com/file/d/1Gq4qe5fty4I20XmzSQQv_xbeET8fpTrT/view?usp=drive_link) · [Open the dashboard](https://smart-room-monitor.netlify.app/) · [View the portfolio page](https://smart-room-monitor.netlify.app/portfolio)
+
+---
 
 ## Project Summary
 
